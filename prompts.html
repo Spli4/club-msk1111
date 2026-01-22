@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Нейросети в учебе — осознанно и безопасно (8–11 классы)</title>
+  <meta name="description" content="Образовательный сайт для 8–11 классов: как правильно использовать нейросети в учебе — промпты, проверка, самопроверка, мини-практика." />
+
+  <style>
+    :root{
+      --bg0:#070712;
+      --bg1:#0b0b1f;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.09);
+      --stroke: rgba(255,255,255,.12);
+
+      --txt:#f4f5ff;
+      --muted: rgba(244,245,255,.72);
+
+      --pink:#ff3fd8;
+      --violet:#8c5bff;
+      --cyan:#37e6ff;
+
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --shadow2: 0 10px 40px rgba(0,0,0,.45);
+
+      --r16: 16px;
+      --r20: 20px;
+      --r28: 28px;
+
+      --max: 1120px;
+      --pad: 18px;
+
+      --focus: 0 0 0 3px rgba(140,91,255,.25), 0 0 0 8px rgba(255,63,216,.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--txt);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(140,91,255,.25), transparent 60%),
+        radial-gradient(900px 600px at 80% 20%, rgba(255,63,216,.20), transparent 55%),
+        radial-gradient(900px 700px at 70% 85%, rgba(55,230,255,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    a{color:inherit}
+    .container{max-width:var(--max); margin:0 auto; padding:0 var(--pad)}
+    .skip{
+      position:absolute; left:-999px; top:auto; width:1px; height:1px; overflow:hidden;
+    }
+    .skip:focus{
+      left:12px; top:12px; width:auto; height:auto;
+      background:rgba(0,0,0,.75); border:1px solid var(--stroke);
+      padding:10px 12px; border-radius:12px; z-index:9999;
+      box-shadow: var(--shadow2);
+      outline:none;
+    }
+
+    /* Neon grid backdrop */
+    .gridback{
+      position:fixed; inset:0; pointer-events:none; opacity:.22;
+      background:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      transform: perspective(900px) rotateX(55deg) translateY(-280px) scale(1.05);
+      filter: blur(.2px);
+      mask-image: radial-gradient(closest-side, rgba(0,0,0,.9), transparent 70%);
+    }
+
+    /* Header */
+    .topbar{
+      position:sticky; top:0; z-index:100;
+      backdrop-filter: blur(14px);
+      background: rgba(7,7,18,.55);
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .toprow{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:14px 0;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; min-width:220px;
+    }
+    .logo{
+      width:40px; height:40px; border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,63,216,.75), transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(140,91,255,.75), transparent 55%),
+        rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 0 35px rgba(255,63,216,.18), 0 0 45px rgba(140,91,255,.12);
+      display:grid; place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+      transform: rotate(25deg);
+      animation: shine 6.2s linear infinite;
+      opacity:.55;
+    }
+    @keyframes shine{
+      0%{transform: translateX(-35%) rotate(25deg)}
+      100%{transform: translateX(35%) rotate(25deg)}
+    }
+    .brand h1{
+      font-size:14px; margin:0; letter-spacing:.4px; font-weight:760;
+      line-height:1.15;
+    }
+    .brand p{
+      margin:2px 0 0; font-size:12px; color:var(--muted);
+    }
+
+    .nav{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .nav a{
+      text-decoration:none;
+      padding:9px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color:rgba(244,245,255,.82);
+      font-size:13px;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      position:relative;
+    }
+    .nav a:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.06);}
+    .nav a.active{
+      background: linear-gradient(90deg, rgba(255,63,216,.22), rgba(140,91,255,.22));
+      border-color: rgba(255,255,255,.20);
+      color:var(--txt);
+      box-shadow: 0 0 0 1px rgba(255,63,216,.08), 0 0 30px rgba(140,91,255,.14);
+    }
+
+    .burger{
+      display:none;
+      padding:10px 12px; border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color:var(--txt);
+      font-weight:650;
+    }
+    .burger:focus{outline:none; box-shadow:var(--focus)}
+    .nav a:focus{outline:none; box-shadow:var(--focus)}
+
+    @media (max-width: 860px){
+      .burger{display:inline-flex}
+      .nav{display:none; width:100%}
+      .nav.open{display:flex; justify-content:flex-start}
+      .brand{min-width:auto}
+      .toprow{flex-wrap:wrap}
+    }
+
+    /* Layout */
+    main{padding: 18px 0 48px}
+    .view{display:none; animation: fadeIn .18s ease both}
+    .view.active{display:block}
+    @keyframes fadeIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+
+    /* Hero */
+    .hero{
+      padding: 26px 0 8px;
+    }
+    .heroGrid{
+      display:grid; grid-template-columns: 1.2fr .8fr; gap:16px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){ .heroGrid{grid-template-columns:1fr} }
+
+    .heroCard{
+      border-radius: var(--r28);
+      background: linear-gradient(135deg, rgba(255,63,216,.12), rgba(140,91,255,.10), rgba(55,230,255,.06));
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .heroCard::before{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(900px 240px at 20% 10%, rgba(255,63,216,.18), transparent 65%);
+      pointer-events:none;
+    }
+    .heroInner{padding: 20px}
+    .kicker{
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:12px; letter-spacing:.6px; text-transform:uppercase;
+      color: rgba(244,245,255,.72);
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: linear-gradient(90deg, var(--pink), var(--violet));
+      box-shadow: 0 0 18px rgba(255,63,216,.35);
+    }
+    .hero h2{
+      margin: 10px 0 10px;
+      font-size: 34px;
+      line-height: 1.05;
+      letter-spacing: .2px;
+    }
+    @media (max-width: 520px){ .hero h2{font-size:28px} }
+
+    .lead{
+      margin:0 0 14px;
+      color: rgba(244,245,255,.78);
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+
+    .btnRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+    .btn{
+      appearance:none; border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: var(--txt);
+      padding: 11px 14px; border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor:pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+      text-decoration:none;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.20); background: rgba(255,255,255,.07);}
+    .btn:focus{outline:none; box-shadow:var(--focus)}
+    .btn.primary{
+      border-color: rgba(255,255,255,.20);
+      background: linear-gradient(90deg, rgba(255,63,216,.35), rgba(140,91,255,.35));
+      box-shadow: 0 10px 40px rgba(140,91,255,.18);
+    }
+    .btn.ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.14);
+    }
+    .btn.full{width:100%}
+
+    .badges{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+    .badge{
+      font-size:12px; padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(244,245,255,.78);
+    }
+
+    /* Cards / sections */
+    .section{padding: 18px 0}
+    .titleRow{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      margin: 6px 0 12px;
+    }
+    .titleRow h3{margin:0; font-size:18px}
+    .titleRow p{margin:0; color:var(--muted); font-size:13px; max-width: 70ch}
+
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
+    @media (max-width: 980px){ .grid2{grid-template-columns:1fr} .grid3{grid-template-columns:1fr} }
+
+    .card{
+      border-radius: var(--r20);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding: 14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+    }
+    .cardHead .t{margin:0; font-size:14px; font-weight:800}
+    .cardHead .s{margin:6px 0 0; color:var(--muted); font-size:12.5px; line-height:1.35}
+    .cardBody{padding: 14px}
+    .muted{color:var(--muted)}
+    .small{font-size:12.5px; color:rgba(244,245,255,.72)}
+
+    .callout{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(90deg, rgba(255,63,216,.10), rgba(140,91,255,.08), rgba(55,230,255,.05));
+      padding: 12px 12px;
+      color: rgba(244,245,255,.84);
+      line-height:1.4;
+    }
+
+    .list{
+      margin:10px 0 0; padding-left: 18px;
+      color: rgba(244,245,255,.80);
+      line-height:1.5;
+      font-size: 13px;
+    }
+    .list li{margin: 6px 0}
+
+    /* Forms */
+    .form{display:grid; gap:10px}
+    .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media (max-width: 560px){ .row2{grid-template-columns:1fr} }
+    label{display:grid; gap:6px}
+    .lbl{font-size:12px; color: rgba(244,245,255,.78)}
+    input, select, textarea{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: var(--txt);
+      outline: none;
+      transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+    }
+    textarea{resize:vertical; min-height: 92px}
+    input:focus, select:focus, textarea:focus{
+      box-shadow: var(--focus);
+      border-color: rgba(255,255,255,.22);
+      background: rgba(0,0,0,.24);
+    }
+    .checks{display:grid; gap:8px; margin-top: 2px}
+    .check{
+      display:flex; gap:10px; align-items:flex-start;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .check input{width:18px; height:18px; margin-top: 1px}
+    .check span{font-size:12.5px; color: rgba(244,245,255,.82); line-height: 1.35}
+
+    /* Output */
+    .pre{
+      white-space:pre-wrap;
+      word-break:break-word;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.12);
+      padding: 12px 12px;
+      border-radius: 16px;
+      color: rgba(244,245,255,.90);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .outRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+
+    /* Course progress */
+    .module{
+      display:flex; align-items:flex-start; gap:12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .module input{width:18px; height:18px; margin-top:2px}
+    .module b{display:block; font-size:13px}
+    .module p{margin:6px 0 0; color:var(--muted); font-size:12.5px; line-height:1.35}
+
+    .progressWrap{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .progTop{
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      font-size:12.5px; color: rgba(244,245,255,.80);
+      margin-bottom: 8px;
+    }
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,63,216,.9), rgba(140,91,255,.9), rgba(55,230,255,.75));
+      box-shadow: 0 0 22px rgba(255,63,216,.20);
+      transition: width .25s ease;
+    }
+
+    /* Results */
+    .result{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(244,245,255,.86);
+      line-height:1.45;
+      font-size: 13px;
+    }
+    .ok{border-color: rgba(55,230,255,.28); box-shadow: 0 0 0 1px rgba(55,230,255,.10);}
+    .warn{border-color: rgba(255,63,216,.28); box-shadow: 0 0 0 1px rgba(255,63,216,.10);}
+
+    /* Footer */
+    footer{
+      padding: 22px 0 40px;
+      color: rgba(244,245,255,.62);
+      border-top: 1px solid rgba(255,255,255,.10);
+      background: rgba(7,7,18,.30);
+      margin-top: 28px;
+    }
+    .footGrid{display:grid; grid-template-columns: 1.2fr .8fr; gap:14px}
+    @media (max-width: 880px){ .footGrid{grid-template-columns:1fr} }
+    .footLinks{display:flex; gap:10px; flex-wrap:wrap}
+    .footLinks a{
+      text-decoration:none; padding:9px 12px; border-radius: 12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="gridback" aria-hidden="true"></div>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+
+  <header class="topbar">
+    <div class="container">
+      <div class="toprow">
+        <div class="brand" aria-label="Название проекта">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <h1>Нейросети в учебе</h1>
+            <p>осознанно · безопасно · с пользой (8–11 классы)</p>
+          </div>
+        </div>
+
+        <button class="burger" id="burger" aria-expanded="false" aria-controls="nav">Меню</button>
+
+        <nav class="nav" id="nav" aria-label="Навигация">
+          <a href="#home" data-route="home" class="active">Главная</a>
+          <a href="#learn" data-route="learn">Обучение</a>
+          <a href="#prompts" data-route="prompts">Промпты</a>
+          <a href="#practice" data-route="practice">Практика</a>
+          <a href="#safety" data-route="safety">Безопасность</a>
+          <a href="#about" data-route="about">О проекте</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="container" role="main">
+    <!-- HOME -->
+    <section class="view active" id="home" data-view="home">
+      <div class="hero">
+        <div class="heroGrid">
+          <div class="heroCard">
+            <div class="heroInner">
+              <div class="kicker"><span class="dot"></span> Краткий курс по правильному ИИ</div>
+              <h2>Используй нейросети<br/>для понимания, а не для списывания</h2>
+              <p class="lead">
+                Этот сайт учит школьников 8–11 классов: как формулировать запросы, анализировать ответы,
+                находить ошибки и делать самопроверку перед ОГЭ/ЕГЭ.
+              </p>
+
+              <div class="btnRow">
+                <a class="btn primary" href="#learn" data-jump="learn">Начать обучение</a>
+                <a class="btn" href="#prompts" data-jump="prompts">Собрать промпт</a>
+                <a class="btn ghost" href="#practice" data-jump="practice">Практика</a>
+              </div>
+
+              <div class="badges" aria-label="Принципы">
+                <span class="badge">Не «ответ», а «объяснение»</span>
+                <span class="badge">Проверка и критическое мышление</span>
+                <span class="badge">Самостоятельность</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Быстрый старт: 3 правила</p>
+              <p class="s">Чтобы ИИ реально помогал учиться</p>
+            </div>
+            <div class="cardBody">
+              <ol class="list">
+                <li><b>Скажи цель:</b> объясни тему / проверь моё решение / найди ошибку.</li>
+                <li><b>Дай контекст:</b> класс, тема, что уже сделал, где сомневаешься.</li>
+                <li><b>Попроси формат:</b> шаги, вопросы к тебе, чек-лист самопроверки.</li>
+              </ol>
+              <div class="callout" style="margin-top:12px;">
+                <b>Важно:</b> нейросети могут ошибаться и звучать уверенно. Твоя задача — проверять формулы, условия и логику.
+              </div>
+              <div class="btnRow" style="margin-top:12px;">
+                <a class="btn full primary" href="#safety" data-jump="safety">Открыть памятку безопасности</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="titleRow">
+          <div>
+            <h3>Почему это актуально</h3>
+            <p>Многие школьники используют нейросети интуитивно: получают готовые ответы вместо понимания темы.</p>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Проблема</p>
+              <p class="s">ИИ превращается в «генератор ответов»</p>
+            </div>
+            <div class="cardBody">
+              <p class="muted" style="margin:0; line-height:1.5; font-size:13px;">
+                Без навыков правильных запросов и проверки школьник теряет самостоятельность и хуже усваивает материал.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Риск</p>
+              <p class="s">Ошибки ИИ + уверенная подача</p>
+            </div>
+            <div class="cardBody">
+              <p class="muted" style="margin:0; line-height:1.5; font-size:13px;">
+                Нейросеть может допускать ошибки в вычислениях, формулировках и логике — поэтому нужна самопроверка.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Решение</p>
+              <p class="s">Осознанное использование ИИ</p>
+            </div>
+            <div class="cardBody">
+              <p class="muted" style="margin:0; line-height:1.5; font-size:13px;">
+                Учим: корректные промпты, анализ ответов, поиск ошибок и применение ИИ как «репетитора», а не «шпаргалки».
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section class="view" id="learn" data-view="learn">
+      <div class="section">
+        <div class="titleRow">
+          <div>
+            <h3>Обучение: мини-курс (6 модулей)</h3>
+            <p>Отмечай пройденное. Прогресс сохраняется в браузере (локально).</p>
+          </div>
+          <div class="outRow">
+            <button class="btn" id="resetCourse">Сбросить прогресс</button>
+            <a class="btn primary" href="#prompts" data-jump="prompts">Перейти к промптам</a>
+          </div>
+        </div>
+
+        <div class="grid2" id="modules"></div>
+
+        <div class="progressWrap" aria-label="Прогресс курса">
+          <div class="progTop">
+            <span>Прогресс</span>
+            <span id="progText">0%</span>
+          </div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="fill" id="progFill"></div>
+          </div>
+          <div class="small" style="margin-top:10px;">
+            Совет: проходи модули в таком порядке: цель → контекст → формат → проверка → ошибки → самопроверка.
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:14px;">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Мини-шпаргалка (правильный запрос)</p>
+              <p class="s">Шаблон, который работает почти всегда</p>
+            </div>
+            <div class="cardBody">
+              <div class="pre" id="quickPrompt"></div>
+              <div class="outRow">
+                <button class="btn" id="copyQuickPrompt">Скопировать</button>
+                <a class="btn primary" href="#practice" data-jump="practice">Сразу в практику</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Главный принцип проекта</p>
+              <p class="s">ИИ как инструмент обучения</p>
+            </div>
+            <div class="cardBody">
+              <div class="callout">
+                <b>Нейросеть — не источник истины.</b><br/>
+                Это помощник для объяснения и проверки. Финальную ответственность за ответ несёшь ты: проверяй условия,
+                формулы, единицы измерения и логику рассуждений.
+              </div>
+              <ul class="list" style="margin-top:10px;">
+                <li>Проси объяснение, а не итог.</li>
+                <li>Проси проверить твои шаги.</li>
+                <li>Проси показать типичные ошибки.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROMPTS -->
+    <section class="view" id="prompts" data-view="prompts">
+      <div class="section">
+        <div class="titleRow">
+          <div>
+            <h3>Промпты: конструктор запросов</h3>
+            <p>Собери запрос так, чтобы нейросеть учила, а не «выдавала готовый ответ».</p>
+          </div>
+          <div class="outRow">
+            <button class="btn" id="fillExample">Подставить пример</button>
+            <button class="btn primary" id="copyPrompt">Скопировать промпт</button>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Настройки</p>
+              <p class="s">Цель + контекст + формат</p>
+            </div>
+            <div class="cardBody">
+              <form class="form" id="promptForm">
+                <div class="row2">
+                  <label>
+                    <span class="lbl">Класс</span>
+                    <select id="pGrade">
+                      <option value="8">8</option>
+                      <option value="9">9</option>
+                      <option value="10">10</option>
+                      <option value="11">11</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span class="lbl">Предмет</span>
+                    <select id="pSubject">
+                      <option>Математика</option>
+                      <option>Геометрия</option>
+                      <option>Русский язык</option>
+                      <option>Физика</option>
+                      <option>Информатика</option>
+                      <option>Экономика</option>
+                      <option>История/Обществознание</option>
+                      <option>Другое</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label>
+                  <span class="lbl">Цель</span>
+                  <select id="pGoal">
+                    <option value="explain">Объяснить тему</option>
+                    <option value="check">Проверить моё решение</option>
+                    <option value="mistake">Найти ошибку и исправить</option>
+                    <option value="practice">Дать тренажёр (задачи)</option>
+                    <option value="plan">Составить план подготовки</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span class="lbl">Тема</span>
+                  <input id="pTopic" placeholder="Например: площадь треугольника / проценты / орфография..." />
+                </label>
+
+                <label>
+                  <span class="lbl">Мой контекст (что уже делал / где сомневаюсь)</span>
+                  <textarea id="pContext" placeholder="Коротко опиши, что ты уже сделал, и где не уверен."></textarea>
+                </label>
+
+                <div class="checks" aria-label="Ограничения">
+                  <label class="check">
+                    <input type="checkbox" id="cNoAnswer" checked />
+                    <span><b>Не давать готовый ответ сразу.</b> Сначала объяснение/вопросы.</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" id="cSteps" checked />
+                    <span>Писать по шагам и <b>проверять каждый шаг</b>.</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" id="cAsk" checked />
+                    <span>Сначала задать <b>2–3 уточняющих вопроса</b>.</span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" id="cChecklist" checked />
+                    <span>В конце дать <b>чек-лист самопроверки</b>.</span>
+                  </label>
+                </div>
+
+                <button type="button" class="btn primary full" id="buildPrompt">Собрать промпт</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Готовый промпт</p>
+              <p class="s">Скопируй и вставь в нейросеть</p>
+            </div>
+            <div class="cardBody">
+              <div class="pre" id="promptOut" aria-label="Сгенерированный промпт"></div>
+
+              <div class="callout" style="margin-top:12px;">
+                <b>Если ИИ всё равно выдаёт итог:</b><br/>
+                Скажи: «Стоп. Не говори финальный ответ. Объясни идею и спроси, какой шаг я сделаю дальше».
+              </div>
+
+              <div class="grid3" style="margin-top:12px;">
+                <div class="card" style="box-shadow:none">
+                  <div class="cardHead"><p class="t">Понимание</p><p class="s">без готового ответа</p></div>
+                  <div class="cardBody">
+                    <div class="small">«Объясни тему простыми словами + 2 примера + 1 типичную ошибку. Затем 3 вопроса мне.»</div>
+                  </div>
+                </div>
+                <div class="card" style="box-shadow:none">
+                  <div class="cardHead"><p class="t">Проверка</p><p class="s">моих шагов</p></div>
+                  <div class="cardBody">
+                    <div class="small">«Я решил так: [шаги]. Проверь каждый шаг. Где ошибка — объясни почему.»</div>
+                  </div>
+                </div>
+                <div class="card" style="box-shadow:none">
+                  <div class="cardHead"><p class="t">Тренажёр</p><p class="s">от простого к сложному</p></div>
+                  <div class="cardBody">
+                    <div class="small">«Сделай 6 задач по теме. После каждой — подсказка и критерии проверки, но без полного решения.»</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section class="view" id="practice" data-view="practice">
+      <div class="section">
+        <div class="titleRow">
+          <div>
+            <h3>Практика: мини-продукты (геометрия + экономика)</h3>
+            <p>Цель — показать, как ИИ использовать для понимания и самопроверки. Здесь — живые примеры и проверка ответов.</p>
+          </div>
+          <div class="outRow">
+            <a class="btn" href="#prompts" data-jump="prompts">Сначала промпт</a>
+            <a class="btn primary" href="#safety" data-jump="safety">Правила честности</a>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <!-- Geometry -->
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Геометрия: площадь треугольника</p>
+              <p class="s">S = (a · h) / 2 + режим самопроверки</p>
+            </div>
+            <div class="cardBody">
+              <form class="form" id="triForm">
+                <div class="row2">
+                  <label>
+                    <span class="lbl">Основание a</span>
+                    <input type="number" step="any" id="triA" placeholder="например 10" required />
+                  </label>
+                  <label>
+                    <span class="lbl">Высота h</span>
+                    <input type="number" step="any" id="triH" placeholder="например 6" required />
+                  </label>
+                </div>
+
+                <label>
+                  <span class="lbl">Режим</span>
+                  <select id="triMode">
+                    <option value="learn">Обучение (покажи шаги)</option>
+                    <option value="self">Самопроверка (я введу ответ)</option>
+                  </select>
+                </label>
+
+                <label id="triMyWrap" style="display:none;">
+                  <span class="lbl">Мой ответ S</span>
+                  <input type="number" step="any" id="triMy" placeholder="введи число" />
+                </label>
+
+                <button class="btn primary full" type="submit">Проверить / посчитать</button>
+              </form>
+
+              <div class="result" id="triRes" aria-live="polite" style="display:none;"></div>
+
+              <div class="callout" style="margin-top:12px;">
+                <b>Типичная ошибка ИИ:</b> забыть деление на 2. Даже если текст уверенный — проверяй формулу.
+              </div>
+            </div>
+          </div>
+
+          <!-- Pythagoras -->
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Геометрия: теорема Пифагора</p>
+              <p class="s">c² = a² + b² + проверка твоего ответа</p>
+            </div>
+            <div class="cardBody">
+              <form class="form" id="pyForm">
+                <div class="row2">
+                  <label>
+                    <span class="lbl">Катет a</span>
+                    <input type="number" step="any" id="pyA" placeholder="например 3" required />
+                  </label>
+                  <label>
+                    <span class="lbl">Катет b</span>
+                    <input type="number" step="any" id="pyB" placeholder="например 4" required />
+                  </label>
+                </div>
+
+                <label>
+                  <span class="lbl">Что делать</span>
+                  <select id="pyMode">
+                    <option value="calc">Найти гипотенузу c</option>
+                    <option value="check">Проверить мой ответ c</option>
+                  </select>
+                </label>
+
+                <label id="pyMyWrap" style="display:none;">
+                  <span class="lbl">Мой ответ c</span>
+                  <input type="number" step="any" id="pyMy" placeholder="например 5" />
+                </label>
+
+                <button class="btn primary full" type="submit">Выполнить</button>
+              </form>
+
+              <div class="result" id="pyRes" aria-live="polite" style="display:none;"></div>
+
+              <div class="small" style="margin-top:10px;">
+                Частые ошибки: неправильно возвести в квадрат, забыть корень, округлить слишком рано.
+              </div>
+            </div>
+          </div>
+
+          <!-- Economics: discount -->
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Экономика: скидка / наценка</p>
+              <p class="s">Проверка процентов и здравого смысла</p>
+            </div>
+            <div class="cardBody">
+              <form class="form" id="discForm">
+                <label>
+                  <span class="lbl">Цена P</span>
+                  <input type="number" step="any" id="dP" placeholder="например 2000" required />
+                </label>
+
+                <div class="row2">
+                  <label>
+                    <span class="lbl">Процент (%)</span>
+                    <input type="number" step="any" id="dR" placeholder="например 15" required />
+                  </label>
+                  <label>
+                    <span class="lbl">Тип</span>
+                    <select id="dType">
+                      <option value="discount">Скидка</option>
+                      <option value="markup">Наценка</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label>
+                  <span class="lbl">Режим</span>
+                  <select id="dMode">
+                    <option value="learn">Обучение</option>
+                    <option value="self">Самопроверка</option>
+                  </select>
+                </label>
+
+                <label id="dMyWrap" style="display:none;">
+                  <span class="lbl">Мой ответ (новая цена)</span>
+                  <input type="number" step="any" id="dMy" placeholder="введи число" />
+                </label>
+
+                <button class="btn primary full" type="submit">Посчитать / проверить</button>
+              </form>
+
+              <div class="result" id="dRes" aria-live="polite" style="display:none;"></div>
+
+              <div class="callout" style="margin-top:12px;">
+                <b>Быстрая проверка:</b> скидка 15% → осталось 85% → умножить на 0,85. Если цена выросла при «скидке» — значит ошибка.
+              </div>
+            </div>
+          </div>
+
+          <!-- Economics: compound interest -->
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Экономика: вклад (сложный процент)</p>
+              <p class="s">Sитог = S · (1 + r/100)^n</p>
+            </div>
+            <div class="cardBody">
+              <form class="form" id="depForm">
+                <label>
+                  <span class="lbl">Начальная сумма S</span>
+                  <input type="number" step="any" id="s0" placeholder="например 10000" required />
+                </label>
+                <div class="row2">
+                  <label>
+                    <span class="lbl">Ставка r (%)</span>
+                    <input type="number" step="any" id="r" placeholder="например 12" required />
+                  </label>
+                  <label>
+                    <span class="lbl">Лет n</span>
+                    <input type="number" step="1" id="n" placeholder="например 2" required />
+                  </label>
+                </div>
+
+                <label>
+                  <span class="lbl">Режим</span>
+                  <select id="depMode">
+                    <option value="learn">Обучение</option>
+                    <option value="self">Самопроверка</option>
+                  </select>
+                </label>
+
+                <label id="depMyWrap" style="display:none;">
+                  <span class="lbl">Мой ответ Sитог</span>
+                  <input type="number" step="any" id="depMy" placeholder="введи число" />
+                </label>
+
+                <button class="btn primary full" type="submit">Посчитать / проверить</button>
+              </form>
+
+              <div class="result" id="depRes" aria-live="polite" style="display:none;"></div>
+
+              <div class="small" style="margin-top:10px;">
+                Типичные ошибки: взять r как «12», а не «0,12»; перепутать простой и сложный процент; округлять каждый год.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section" style="padding-top: 10px;">
+          <div class="titleRow">
+            <div>
+              <h3>Упражнение: найди ошибку в “ответе ИИ”</h3>
+              <p>Нейросеть может звучать убедительно. Твоя задача — проверять формулы и смысл.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardBody">
+              <div class="callout">
+                <b>Пример (с ошибкой):</b><br/>
+                «Площадь треугольника при a=10 и h=6 равна S = a·h = 60».
+              </div>
+
+              <div class="outRow" style="margin-top:12px;">
+                <button class="btn" id="revealMistake">Показать разбор</button>
+                <a class="btn primary" href="#prompts" data-jump="prompts">Сделать промпт “найди ошибку”</a>
+              </div>
+
+              <div class="result warn" id="mistakeRes" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAFETY -->
+    <section class="view" id="safety" data-view="safety">
+      <div class="section">
+        <div class="titleRow">
+          <div>
+            <h3>Безопасность и честность</h3>
+            <p>Как пользоваться ИИ так, чтобы это помогало учиться и не вредило.</p>
+          </div>
+          <div class="outRow">
+            <a class="btn primary" href="#prompts" data-jump="prompts">Сделать безопасный промпт</a>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Правила безопасности</p>
+              <p class="s">Что не стоит отдавать нейросети</p>
+            </div>
+            <div class="cardBody">
+              <ul class="list">
+                <li>Не вставляй <b>персональные данные</b>: адрес, телефон, документы, пароли.</li>
+                <li>Не отправляй фото/сканы школьных документов с ФИО и другой личной информацией.</li>
+                <li>Если нужно — замени данные на «[имя]», «[школа]», «[город]».</li>
+                <li>Помни: ИИ может ошибаться — перепроверяй по учебнику/учителю/нескольким источникам.</li>
+              </ul>
+              <div class="callout" style="margin-top:12px;">
+                <b>Правило №1:</b> «Проверяй логику». Нейросеть не обязана быть точной.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Правила честности</p>
+              <p class="s">Как не скатиться в списывание</p>
+            </div>
+            <div class="cardBody">
+              <ul class="list">
+                <li>Проси <b>объяснение</b> и вопросы к тебе, а не финальный ответ.</li>
+                <li>Сначала реши сам хотя бы черновик, потом проси <b>проверку шагов</b>.</li>
+                <li>Если это контрольная/экзамен — соблюдай правила школы и учителя.</li>
+                <li>Используй ИИ как «тренера»: задания, подсказки, разбор ошибок.</li>
+              </ul>
+              <div class="callout" style="margin-top:12px;">
+                <b>Хороший маркер:</b> после работы с ИИ ты можешь объяснить решение своими словами.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="cardHead">
+            <p class="t">Чек-лист самопроверки (универсальный)</p>
+            <p class="s">Сохрани себе — подходит почти для любого предмета</p>
+          </div>
+          <div class="cardBody">
+            <div class="pre" id="checklist"></div>
+            <div class="outRow">
+              <button class="btn primary" id="copyChecklist">Скопировать чек-лист</button>
+              <a class="btn" href="#practice" data-jump="practice">Применить в практике</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="view" id="about" data-view="about">
+      <div class="section">
+        <div class="titleRow">
+          <div>
+            <h3>О проекте</h3>
+            <p>Коротко и по делу: актуальность, цель, задачи, значимость, целевая группа и заинтересованные стороны.</p>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Актуальность</p>
+              <p class="s">Почему тема важна прямо сейчас</p>
+            </div>
+            <div class="cardBody">
+              <p class="muted" style="margin:0; line-height:1.6; font-size:13px;">
+                Нейросети активно используются школьниками в учебе (домашние задания, подготовка к контрольным,
+                ОГЭ и ЕГЭ). Часто это происходит интуитивно: ИИ используют для получения готовых ответов,
+                а не для объяснения темы, поиска ошибок и самопроверки. Из-за этого нейросети перестают быть
+                инструментом обучения и не развивают учебные навыки. Поэтому нужен сайт-курс, который учит
+                осознанному применению ИИ.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Цель проекта</p>
+              <p class="s">Что создаём</p>
+            </div>
+            <div class="cardBody">
+              <div class="callout">
+                Создать образовательный сайт для 8–11 классов, который показывает, как правильно использовать нейросети в учебе:
+                формулировать запросы, анализировать ответы, находить ошибки и применять ИИ для понимания и самопроверки,
+                а не для простого списывания.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:14px;">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Задачи проекта</p>
+              <p class="s">Что должно быть сделано</p>
+            </div>
+            <div class="cardBody">
+              <ol class="list">
+                <li>Понять, как школьники используют нейросети в учебе (по обзорам/исследованиям).</li>
+                <li>Изучить возможности и ограничения ИИ в обучении.</li>
+                <li>Показать на примерах, что нейросети могут ошибаться и почему важна проверка.</li>
+                <li>Разработать мини-продукты по геометрии и экономике (понимание + самопроверка).</li>
+                <li>Продумать структуру обучающего сайта.</li>
+                <li>Составить примеры корректных запросов (промптов).</li>
+                <li>Показать пользу осознанного ИИ для критического мышления и ответственности.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Значимость</p>
+              <p class="s">Практическая и социальная</p>
+            </div>
+            <div class="cardBody">
+              <ul class="list">
+                <li><b>Практическая:</b> помогает учиться глубже — объяснение, поиск ошибок, самопроверка.</li>
+                <li><b>Социальная:</b> развивает критическое мышление, анализ информации и ответственность за результат.</li>
+                <li>Полезно для подготовки будущих специалистов в цифровой среде.</li>
+              </ul>
+              <div class="small" style="margin-top:10px;">
+                Этот сайт специально сделан так, чтобы нейросеть была “инструментом обучения”, а не “кнопкой ответа”.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:14px;">
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Целевая группа</p>
+              <p class="s">Кому предназначено</p>
+            </div>
+            <div class="cardBody">
+              <p class="muted" style="margin:0; line-height:1.6; font-size:13px;">
+                Школьники 8–11 классов, которые используют или планируют использовать нейросети для учебы
+                (домашние задания, подготовка к экзаменам). Проект особенно полезен тем, кому важно не просто
+                “сдать”, а <b>разобраться в теме</b>.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="cardHead">
+              <p class="t">Заинтересованные стороны</p>
+              <p class="s">Кому ещё полезен проект</p>
+            </div>
+            <div class="cardBody">
+              <ul class="list">
+                <li><b>Родители:</b> меньше формального “списывания”, больше понимания и самостоятельности.</li>
+                <li><b>Учителя/школы:</b> дополнительный инструмент цифровой грамотности и ответственности.</li>
+                <li><b>Общество/экономика:</b> развитие навыков работы с информацией и принятия решений.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>
+      <div class="footGrid">
+        <div>
+          <div style="font-weight:820; color: rgba(244,245,255,.85);">Нейросети в учебе</div>
+          <div class="small" style="margin-top:6px;">
+            Однофайловый сайт (index.html). Прогресс хранится локально в браузере. Данные на сервер не отправляются.
+          </div>
+        </div>
+        <div class="footLinks" aria-label="Быстрые ссылки">
+          <a href="#home" data-jump="home">Главная</a>
+          <a href="#learn" data-jump="learn">Обучение</a>
+          <a href="#prompts" data-jump="prompts">Промпты</a>
+          <a href="#practice" data-jump="practice">Практика</a>
+          <a href="#safety" data-jump="safety">Безопасность</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    function safeNumber(v){
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function roundSmart(n){
+      // аккуратное округление для вывода
+      if (!Number.isFinite(n)) return n;
+      const abs = Math.abs(n);
+      if (abs >= 1000) return Math.round(n*100)/100;
+      if (abs >= 10) return Math.round(n*1000)/1000;
+      return Math.round(n*10000)/10000;
+    }
+
+    async function copyText(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Скопировано в буфер обмена.");
+      }catch(e){
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position="fixed";
+        ta.style.left="-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast("Скопировано (fallback).");
+      }
+    }
+
+    let toastTimer = null;
+    function toast(msg){
+      clearTimeout(toastTimer);
+      let el = $("#toast");
+      if(!el){
+        el = document.createElement("div");
+        el.id="toast";
+        el.style.position="fixed";
+        el.style.left="50%";
+        el.style.bottom="18px";
+        el.style.transform="translateX(-50%)";
+        el.style.padding="10px 12px";
+        el.style.borderRadius="14px";
+        el.style.border="1px solid rgba(255,255,255,.14)";
+        el.style.background="rgba(0,0,0,.55)";
+        el.style.backdropFilter="blur(10px)";
+        el.style.color="rgba(244,245,255,.92)";
+        el.style.boxShadow="0 18px 55px rgba(0,0,0,.55)";
+        el.style.zIndex="9999";
+        el.style.fontSize="13px";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = "1";
+      toastTimer = setTimeout(()=>{ el.style.opacity="0"; }, 2200);
+    }
+
+    // ---------- Navigation / "multi-page" routing ----------
+    const views = $$("[data-view]");
+    const navLinks = $$("nav a[data-route]");
+    const burger = $("#burger");
+    const nav = $("#nav");
+
+    function setActiveRoute(route){
+      views.forEach(v => v.classList.toggle("active", v.dataset.view === route));
+      navLinks.forEach(a => a.classList.toggle("active", a.dataset.route === route));
+      // close mobile nav
+      nav.classList.remove("open");
+      burger.setAttribute("aria-expanded","false");
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    function getRoute(){
+      const h = (location.hash || "#home").replace("#","");
+      const exists = views.some(v => v.dataset.view === h);
+      return exists ? h : "home";
+    }
+
+    window.addEventListener("hashchange", () => setActiveRoute(getRoute()));
+
+    burger?.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(open));
+    });
+
+    // jump links (footer/buttons)
+    $$("[data-jump]").forEach(a => {
+      a.addEventListener("click", (e) => {
+        const route = a.getAttribute("data-jump");
+        location.hash = "#" + route;
+      });
+    });
+
+    // ---------- Course modules (localStorage) ----------
+    const moduleKey = "ai_course_modules_v1";
+    const modules = [
+      { id:"m1", title:"Модуль 1 — Ставим цель", text:"Формулируем: «объясни», «проверь», «найди ошибку», «дай тренажёр», а не «дай ответ»." },
+      { id:"m2", title:"Модуль 2 — Даем контекст", text:"Класс, тема, что уже пробовал, где сомневаешься. Чем точнее контекст — тем полезнее ответ." },
+      { id:"m3", title:"Модуль 3 — Просим формат", text:"Шаги, примеры, вопросы к тебе, итоговый чек-лист самопроверки." },
+      { id:"m4", title:"Модуль 4 — Проверяем ответ ИИ", text:"Сверяем формулы, логику, условия. ИИ может ошибаться даже уверенно." },
+      { id:"m5", title:"Модуль 5 — Ищем типичные ошибки", text:"Просим: «Назови 3 типичные ошибки по теме и как их избежать»." },
+      { id:"m6", title:"Модуль 6 — Самопроверка", text:"Просим критерии проверки и проверяем себя: единицы, подстановка, оценка здравого смысла." },
+    ];
+
+    function loadModuleState(){
+      try{
+        const raw = localStorage.getItem(moduleKey);
+        if(!raw) return {};
+        const obj = JSON.parse(raw);
+        return (obj && typeof obj === "object") ? obj : {};
+      }catch{ return {}; }
+    }
+    function saveModuleState(state){
+      localStorage.setItem(moduleKey, JSON.stringify(state));
+    }
+
+    function renderModules(){
+      const wrap = $("#modules");
+      if(!wrap) return;
+
+      const state = loadModuleState();
+      wrap.innerHTML = "";
+
+      modules.forEach(m => {
+        const el = document.createElement("div");
+        el.className = "module";
+        el.innerHTML = `
+          <input type="checkbox" id="${m.id}" ${state[m.id] ? "checked" : ""} />
+          <div>
+            <b>${m.title}</b>
+            <p>${m.text}</p>
+          </div>
+        `;
+        wrap.appendChild(el);
+
+        const cb = $("#" + m.id, el);
+        cb.addEventListener("change", () => {
+          const s = loadModuleState();
+          s[m.id] = cb.checked;
+          saveModuleState(s);
+          updateProgress();
+        });
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const state = loadModuleState();
+      const done = modules.filter(m => state[m.id]).length;
+      const pct = Math.round((done / modules.length) * 100);
+
+      const t = $("#progText");
+      const f = $("#progFill");
+      if(t) t.textContent = pct + "%";
+      if(f) f.style.width = pct + "%";
+
+      const bar = $(".bar");
+      if(bar) bar.setAttribute("aria-valuenow", String(pct));
+    }
+
+    $("#resetCourse")?.addEventListener("click", () => {
+      localStorage.removeItem(moduleKey);
+      renderModules();
+      toast("Прогресс сброшен.");
+    });
+
+    // ---------- Quick prompt + checklist ----------
+    const quickPromptText =
+`Ты — учебный помощник. Я учусь в 8–11 классе.
+Тема: [вставь тему]. Моя цель: понять и уметь решать самостоятельно.
+
+Сначала:
+1) Задай мне 2–3 уточняющих вопроса.
+2) Объясни идею простыми словами.
+3) Дай пример и разбор типичной ошибки.
+
+Потом:
+— Проверь мои шаги, если я пришлю решение.
+— Не давай финальный ответ сразу: подводи меня вопросами.
+
+В конце:
+— Составь чек-лист самопроверки для этой темы.`;
+
+    $("#quickPrompt").textContent = quickPromptText;
+
+    $("#copyQuickPrompt")?.addEventListener("click", () => copyText(quickPromptText));
+
+    const checklistText =
+`Чек-лист самопроверки:
+1) Я правильно переписал(а) условие? Ничего не потерял(а)?
+2) Какая формула/правило здесь подходит? Почему именно оно?
+3) Я подставил(а) значения без ошибок? Единицы измерения совпадают?
+4) Каждый шаг логичен? Нет ли «скачков» без объяснения?
+5) Ответ похож на правду (здравый смысл)? Прикидка/оценка результата.
+6) Можно решить другим способом и сравнить?
+7) Где типичная ошибка по этой теме — я её не сделал(а)?
+8) Могу объяснить решение своими словами (не копируя ИИ)?`;
+
+    $("#checklist").textContent = checklistText;
+    $("#copyChecklist")?.addEventListener("click", () => copyText(checklistText));
+
+    // ---------- Prompt builder ----------
+    function goalText(v){
+      const map = {
+        explain: "объяснить тему и научиться решать самому(самой)",
+        check: "проверить моё решение и указать ошибки",
+        mistake: "найти ошибку в рассуждении и объяснить, как исправить",
+        practice: "сделать тренажёр: задания от простого к сложному",
+        plan: "составить план подготовки с приоритетами и тренировкой"
+      };
+      return map[v] || "объяснить тему";
+    }
+
+    function buildPrompt(){
+      const grade = $("#pGrade").value;
+      const subject = $("#pSubject").value;
+      const goal = $("#pGoal").value;
+      const topic = ($("#pTopic").value || "[вставь тему]").trim();
+      const context = ($("#pContext").value || "[опиши, что ты уже сделал(а) и где сомневаешься]").trim();
+
+      const noAnswer = $("#cNoAnswer").checked;
+      const steps = $("#cSteps").checked;
+      const ask = $("#cAsk").checked;
+      const checklist = $("#cChecklist").checked;
+
+      const parts = [];
+      parts.push(`Ты — учебный помощник. Я ученик(ученица) ${grade} класса. Предмет: ${subject}.`);
+      parts.push(`Тема: ${topic}. Моя цель: ${goalText(goal)}.`);
+      parts.push(`Мой контекст: ${context}.`);
+      parts.push("");
+
+      if(ask){
+        parts.push("Сначала задай мне 2–3 уточняющих вопроса, чтобы убедиться, что ты понял(а) условие и мою ситуацию.");
+        parts.push("");
+      }
+
+      parts.push("Далее объясни тему простыми словами и приведи 2 примера + 1 типичную ошибку по теме.");
+
+      if(steps){
+        parts.push("Пиши по шагам и проверяй каждый шаг: формулы, подстановку, логику.");
+      }
+
+      if(noAnswer){
+        parts.push("Не давай финальный ответ сразу. Подводи меня вопросами и попроси меня предложить следующий шаг.");
+      }
+
+      if(goal === "practice"){
+        parts.push("Составь 6 заданий по теме (от простого к сложному). После каждого: короткая подсказка и критерии проверки, без полного решения.");
+      }else{
+        parts.push("Если я пришлю своё решение, проверь мои шаги и покажи, где я ошибся(лась), и как исправить.");
+      }
+
+      if(checklist){
+        parts.push("В конце дай чек-лист самопроверки для этой темы.");
+      }
+
+      parts.push("");
+      parts.push("Тон: дружелюбно и понятно. Если есть риск ошибки — предупреди и предложи способ проверки.");
+      return parts.join("\n");
+    }
+
+    function refreshPrompt(){
+      const txt = buildPrompt();
+      $("#promptOut").textContent = txt;
+      return txt;
+    }
+
+    $("#buildPrompt")?.addEventListener("click", refreshPrompt);
+    $("#copyPrompt")?.addEventListener("click", () => copyText($("#promptOut").textContent || ""));
+    $("#fillExample")?.addEventListener("click", () => {
+      $("#pGrade").value = "9";
+      $("#pSubject").value = "Геометрия";
+      $("#pGoal").value = "check";
+      $("#pTopic").value = "Площадь треугольника";
+      $("#pContext").value = "Я использовал формулу S=a*h, получил 60 при a=10 и h=6. Но сомневаюсь, правильно ли это.";
+      refreshPrompt();
+      toast("Пример подставлен.");
+    });
+
+    // build once
+    refreshPrompt();
+
+    // ---------- Practice forms ----------
+    // Triangle
+    $("#triMode")?.addEventListener("change", () => {
+      const self = $("#triMode").value === "self";
+      $("#triMyWrap").style.display = self ? "grid" : "none";
+    });
+
+    $("#triForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const a = safeNumber($("#triA").value);
+      const h = safeNumber($("#triH").value);
+      if(a === null || h === null){ toast("Проверь числа a и h."); return; }
+      if(a <= 0 || h <= 0){ toast("a и h должны быть больше 0."); return; }
+
+      const S = (a*h)/2;
+      const mode = $("#triMode").value;
+      const res = $("#triRes");
+      res.style.display = "block";
+
+      if(mode === "learn"){
+        res.className = "result ok";
+        res.innerHTML =
+          `<b>Решение по шагам:</b><br/>
+           1) Формула: S = (a · h) / 2<br/>
+           2) Подставляем: S = (${a} · ${h}) / 2 = ${roundSmart(a*h)} / 2<br/>
+           3) Итог: <b>S = ${roundSmart(S)}</b><br/><br/>
+           <span class="small">Проверка: площадь треугольника всегда меньше площади прямоугольника a·h.</span>`;
+      }else{
+        const my = safeNumber($("#triMy").value);
+        if(my === null){ toast("Введи свой ответ для самопроверки."); return; }
+        const diff = Math.abs(my - S);
+        const ok = diff <= Math.max(1e-9, Math.abs(S)*0.001);
+        res.className = "result " + (ok ? "ok" : "warn");
+        res.innerHTML =
+          ok
+            ? `<b>Верно.</b> Твой ответ совпадает: S = <b>${roundSmart(S)}</b>.<br/><span class="small">Хорошо: формула и деление на 2 учтены.</span>`
+            : `<b>Похоже, ошибка.</b><br/>
+               Правильная площадь: <b>${roundSmart(S)}</b>.<br/>
+               Ты ввёл(а): <b>${roundSmart(my)}</b>.<br/>
+               <span class="small">Подсказка: проверь, делил(а) ли ты на 2 (частая ошибка).</span>`;
+      }
+    });
+
+    // Pythagoras
+    $("#pyMode")?.addEventListener("change", () => {
+      const check = $("#pyMode").value === "check";
+      $("#pyMyWrap").style.display = check ? "grid" : "none";
+    });
+
+    $("#pyForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const a = safeNumber($("#pyA").value);
+      const b = safeNumber($("#pyB").value);
+      if(a === null || b === null){ toast("Проверь числа a и b."); return; }
+      if(a <= 0 || b <= 0){ toast("a и b должны быть больше 0."); return; }
+
+      const c = Math.sqrt(a*a + b*b);
+      const mode = $("#pyMode").value;
+      const res = $("#pyRes");
+      res.style.display = "block";
+
+      if(mode === "calc"){
+        res.className = "result ok";
+        res.innerHTML =
+          `<b>Решение по шагам:</b><br/>
+           1) Формула: c² = a² + b²<br/>
+           2) c² = ${roundSmart(a*a)} + ${roundSmart(b*b)} = ${roundSmart(a*a + b*b)}<br/>
+           3) c = √${roundSmart(a*a + b*b)} = <b>${roundSmart(c)}</b><br/><br/>
+           <span class="small">Проверка: гипотенуза больше каждого катета.</span>`;
+      }else{
+        const my = safeNumber($("#pyMy").value);
+        if(my === null){ toast("Введи свой ответ c для проверки."); return; }
+        const diff = Math.abs(my - c);
+        const ok = diff <= Math.max(1e-9, Math.abs(c)*0.001);
+        res.className = "result " + (ok ? "ok" : "warn");
+        res.innerHTML =
+          ok
+            ? `<b>Верно.</b> c = <b>${roundSmart(c)}</b>.<br/><span class="small">Математика сошлась: квадрат и корень учтены.</span>`
+            : `<b>Не совпало.</b><br/>
+               Правильно: c = <b>${roundSmart(c)}</b>. Ты ввёл(а): <b>${roundSmart(my)}</b>.<br/>
+               <span class="small">Проверь: квадрат каждого катета, затем сумма, затем корень.</span>`;
+      }
+    });
+
+    // Discount/markup
+    $("#dMode")?.addEventListener("change", () => {
+      const self = $("#dMode").value === "self";
+      $("#dMyWrap").style.display = self ? "grid" : "none";
+    });
+
+    $("#discForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const P = safeNumber($("#dP").value);
+      const R = safeNumber($("#dR").value);
+      if(P === null || R === null){ toast("Проверь цену и процент."); return; }
+      if(P < 0){ toast("Цена не должна быть отрицательной."); return; }
+
+      const type = $("#dType").value;
+      const k = type === "discount" ? (1 - R/100) : (1 + R/100);
+      const newP = P * k;
+
+      const mode = $("#dMode").value;
+      const res = $("#dRes");
+      res.style.display = "block";
+
+      if(mode === "learn"){
+        res.className = "result ok";
+        res.innerHTML =
+          `<b>Решение по шагам:</b><br/>
+           1) Коэффициент: k = ${type === "discount" ? `1 - ${R}/100` : `1 + ${R}/100`} = <b>${roundSmart(k)}</b><br/>
+           2) Новая цена: P' = P · k = ${roundSmart(P)} · ${roundSmart(k)} = <b>${roundSmart(newP)}</b><br/><br/>
+           <span class="small">Проверка: при скидке цена должна уменьшиться, при наценке — увеличиться.</span>`;
+      }else{
+        const my = safeNumber($("#dMy").value);
+        if(my === null){ toast("Введи свой ответ (новую цену) для самопроверки."); return; }
+        const diff = Math.abs(my - newP);
+        const ok = diff <= Math.max(1e-9, Math.abs(newP)*0.001);
+        res.className = "result " + (ok ? "ok" : "warn");
+        res.innerHTML =
+          ok
+            ? `<b>Верно.</b> Новая цена: <b>${roundSmart(newP)}</b>.`
+            : `<b>Похоже, ошибка.</b><br/>
+               Правильно: <b>${roundSmart(newP)}</b>. Ты ввёл(а): <b>${roundSmart(my)}</b>.<br/>
+               <span class="small">Подсказка: скидка 15% = умножить на 0,85; наценка 15% = умножить на 1,15.</span>`;
+      }
+    });
+
+    // Deposit (compound interest)
+    $("#depMode")?.addEventListener("change", () => {
+      const self = $("#depMode").value === "self";
+      $("#depMyWrap").style.display = self ? "grid" : "none";
+    });
+
+    $("#depForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const S0 = safeNumber($("#s0").value);
+      const r = safeNumber($("#r").value);
+      const n = safeNumber($("#n").value);
+      if(S0 === null || r === null || n === null){ toast("Проверь S, r и n."); return; }
+      if(n < 0){ toast("n (лет) не может быть отрицательным."); return; }
+
+      const k = 1 + r/100;
+      const S = S0 * Math.pow(k, n);
+
+      const mode = $("#depMode").value;
+      const res = $("#depRes");
+      res.style.display = "block";
+
+      if(mode === "learn"){
+        res.className = "result ok";
+        res.innerHTML =
+          `<b>Решение по шагам:</b><br/>
+           1) Формула: Sитог = S · (1 + r/100)^n<br/>
+           2) Коэффициент: (1 + r/100) = 1 + ${r}/100 = <b>${roundSmart(k)}</b><br/>
+           3) Степень: ${roundSmart(k)}^${n} = <b>${roundSmart(Math.pow(k,n))}</b><br/>
+           4) Итог: ${roundSmart(S0)} · ${roundSmart(Math.pow(k,n))} = <b>${roundSmart(S)}</b><br/><br/>
+           <span class="small">Проверка: при r>0 сумма должна увеличиться.</span>`;
+      }else{
+        const my = safeNumber($("#depMy").value);
+        if(my === null){ toast("Введи свой ответ для самопроверки."); return; }
+        const diff = Math.abs(my - S);
+        const ok = diff <= Math.max(1e-9, Math.abs(S)*0.001);
+        res.className = "result " + (ok ? "ok" : "warn");
+        res.innerHTML =
+          ok
+            ? `<b>Верно.</b> Sитог = <b>${roundSmart(S)}</b>.`
+            : `<b>Не совпало.</b><br/>
+               Правильно: <b>${roundSmart(S)}</b>. Ты ввёл(а): <b>${roundSmart(my)}</b>.<br/>
+               <span class="small">Подсказка: сначала 1 + r/100, потом степень n, потом умножить на S0.</span>`;
+      }
+    });
+
+    // Mistake reveal
+    $("#revealMistake")?.addEventListener("click", () => {
+      const el = $("#mistakeRes");
+      el.style.display = "block";
+      el.className = "result warn";
+      el.innerHTML =
+        `<b>Разбор:</b><br/>
+         Формула площади треугольника: <b>S = (a · h) / 2</b>.<br/>
+         В “ответе ИИ” забыли деление на 2, поэтому получилось 60 вместо 30 (при a=10, h=6).<br/><br/>
+         <span class="small">Вывод: даже уверенный текст нужно проверять по формуле и смыслу.</span>`;
+    });
+
+    // ---------- Init ----------
+    renderModules();
+    setActiveRoute(getRoute());
+  </script>
+</body>
+</html>
+
